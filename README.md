@@ -2,6 +2,11 @@
 
 > **Connecting India's real care chain — `Patient → ASHA Worker → Doctor` — in one offline-ready, 4-language AI clinical decision-support platform.**
 
+### 🚀 Live Demo (Works on Mobile, Tablet & Desktop)
+- **Web App:** **[https://swasthyasetu-ai-akr5.onrender.com](https://swasthyasetu-ai-akr5.onrender.com)**
+- **Interactive API Docs (Swagger):** [https://swasthyasetu-ai-akr5.onrender.com/docs](https://swasthyasetu-ai-akr5.onrender.com/docs)
+- *Hosted on Render's free tier — if sleeping after inactivity, the first load may take ~30–50 seconds to wake up. Demo logins are listed below.*
+
 Built for national-level Smart Health hackathons, **SwasthyaSetu AI** brings together early risk detection, multilingual healthcare access, and coordinated rural-to-urban follow-up with **zero API keys**, **zero external CDNs**, and **one-command local startup**.
 
 | Pillar | How SwasthyaSetu AI Solves It |
@@ -86,8 +91,8 @@ On launch, users pick a portal (**Doctor**, **ASHA Worker**, or **Patient**), th
 
 ### Install & Run
 ```bash
-git clone <your-repo-url>
-cd <repo-folder>
+git clone https://github.com/shashankr632-cell/swasthyasetu-ai.git
+cd swasthyasetu-ai
 pip install -r requirements.txt
 python run.py
 ```
