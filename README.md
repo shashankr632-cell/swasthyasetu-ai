@@ -2,9 +2,10 @@
 
 > **Connecting India's real care chain — `Patient → ASHA Worker → Doctor` — in one offline-ready, 4-language AI clinical decision-support platform.**
 
-### 🚀 Live Demo (Works on Mobile, Tablet & Desktop)
+### 🚀 Live Demo & Presentation (Works on Mobile, Tablet & Desktop)
 - **Web App:** **[https://swasthyasetu-ai-akr5.onrender.com](https://swasthyasetu-ai-akr5.onrender.com)**
 - **Interactive API Docs (Swagger):** [https://swasthyasetu-ai-akr5.onrender.com/docs](https://swasthyasetu-ai-akr5.onrender.com/docs)
+- **Presentation / Pitch Deck (10 Slides):** [View PDF](docs/SwasthyaSetu_AI_Presentation.pdf) · [Download PowerPoint (.pptx)](docs/SwasthyaSetu_AI_Presentation.pptx)
 - *Hosted on Render's free tier — if sleeping after inactivity, the first load may take ~30–50 seconds to wake up. Demo logins are listed below.*
 
 Built for national-level Smart Health hackathons, **SwasthyaSetu AI** brings together early risk detection, multilingual healthcare access, and coordinated rural-to-urban follow-up with **zero API keys**, **zero external CDNs**, and **one-command local startup**.
