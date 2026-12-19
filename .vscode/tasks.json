@@ -1,0 +1,32 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Start SwasthyaSetu AI Server",
+      "type": "shell",
+      "command": "python run.py",
+      "isBackground": true,
+      "problemMatcher": [],
+      "group": {
+        "kind": "build",
+        "isDefault": true
+      }
+    },
+    {
+      "label": "Generate Sample Discharge PDFs",
+      "type": "shell",
+      "command": "python -m app.generate_samples",
+      "problemMatcher": []
+    },
+    {
+      "label": "Run Clinical Tests",
+      "type": "shell",
+      "command": "python -m unittest discover -s tests -v",
+      "group": {
+        "kind": "test",
+        "isDefault": true
+      },
+      "problemMatcher": []
+    }
+  ]
+}

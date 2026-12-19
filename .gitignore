@@ -1,0 +1,39 @@
+# Environment & secrets
+.env
+.env.local
+.env.*.local
+
+# Python cache & bytecode
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+
+# Virtual environments
+.venv/
+venv/
+env/
+ENV/
+
+# Testing & coverage
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Logs & temp files
+*.log
+*.tmp
+*.swp
+*~
+
+# SQLite runtime journal files (keep main seeded DB schema auto-created on startup)
+data/*.db-journal
+data/*.db-wal
+data/*.db-shm
+data/dischargeguard.db
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+Desktop.ini
+.idea/

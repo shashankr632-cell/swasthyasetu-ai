@@ -1,0 +1,1228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SwasthyaSetu AI — Rural &amp; Connected Health Companion</title>
+  <link rel="stylesheet" href="/static/styles.css?v=16" />
+</head>
+<body>
+  <!-- 2-STEP PORTAL SELECTOR → LOGIN / SIGN UP / CONTINUE AS GUEST GATE -->
+  <div id="authGate" class="auth-gate">
+    <div class="auth-card" id="portalCardWrap">
+      <div class="auth-top">
+        <div class="brand" style="border:0;margin:0;padding:0;">
+          <div class="brand-icon" aria-hidden="true">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+              <path d="M9 12h2l1.2-3 1.8 6 1-3h2"/>
+            </svg>
+          </div>
+          <div>
+            <div class="brand-title" style="color:var(--text);font-size:19px;">SwasthyaSetu AI</div>
+            <div class="brand-sub" data-i18n="brand_sub" style="color:var(--text-muted);">Rural &amp; Connected Health</div>
+          </div>
+        </div>
+        <select id="authLangSelect" class="mini-select" aria-label="Language">
+          <option value="en">English</option>
+          <option value="kn">ಕನ್ನಡ (Kannada)</option>
+          <option value="hi">हिंदी (Hindi)</option>
+          <option value="ta">தமிழ் (Tamil)</option>
+        </select>
+      </div>
+
+      <!-- STEP 1: ONLY THE 3 PORTALS -->
+      <div id="portalSelectStep">
+        <h1 class="auth-title" data-i18n="auth_role_prompt">Select Your Portal</h1>
+        <p class="auth-sub" data-i18n="auth_subtitle">Choose your portal to sign in, create an account, or continue instantly as a guest.</p>
+
+        <div class="auth-roles portal-cards-lg" id="authRoleCards">
+          <button type="button" class="auth-role-card portal-pick" data-auth-role="doctor">
+            <div class="ar-icon">🩺</div>
+            <div class="ar-name" data-i18n="role_doctor">Doctor</div>
+            <div class="ar-desc" data-i18n="auth_doctor_desc">Triage queue, NEWS2 alerts, SOAP brief &amp; AI benchmark</div>
+            <div class="ar-cta" data-i18n="portal_open">Open Portal →</div>
+          </button>
+          <button type="button" class="auth-role-card portal-pick" data-auth-role="asha">
+            <div class="ar-icon">🏘️</div>
+            <div class="ar-name" data-i18n="role_asha_full">ASHA Worker</div>
+            <div class="ar-desc" data-i18n="auth_asha_desc">Village register, voice screening, ANC/vaccines &amp; offline sync</div>
+            <div class="ar-cta" data-i18n="portal_open">Open Portal →</div>
+          </button>
+          <button type="button" class="auth-role-card portal-pick" data-auth-role="patient">
+            <div class="ar-icon">👤</div>
+            <div class="ar-name" data-i18n="role_patient">Patient</div>
+            <div class="ar-desc" data-i18n="auth_patient_desc">Daily check-in, report explainer &amp; multilingual voice guide</div>
+            <div class="ar-cta" data-i18n="portal_open">Open Portal →</div>
+          </button>
+        </div>
+      </div>
+
+      <!-- STEP 2: SIGN IN / CREATE ACCOUNT / CONTINUE AS GUEST FOR CHOSEN PORTAL -->
+      <div id="authCredentialsStep" style="display:none;">
+        <div class="auth-step-nav">
+          <button type="button" class="btn btn-soft btn-sm" id="backToPortalsBtn" data-i18n="back_portals">← All Portals</button>
+          <span class="badge badge-green" id="selectedPortalBadge">Doctor</span>
+        </div>
+
+        <h2 class="auth-title" id="authPortalHeading" style="font-size:21px;margin-top:12px;">Sign In</h2>
+        <p class="auth-sub" data-i18n="auth_step2_sub">Sign in with your account, create a new account, or continue as guest.</p>
+
+        <div class="auth-tabs">
+          <button type="button" class="auth-tab active" data-auth-mode="login" data-i18n="auth_tab_signin">Sign In</button>
+          <button type="button" class="auth-tab" data-auth-mode="register" data-i18n="auth_tab_signup">Create Account</button>
+        </div>
+
+        <form id="authForm" class="auth-form">
+          <label id="authNameWrap" style="display:none;">
+            <span data-i18n="auth_name">Full Name</span>
+            <input type="text" id="authName" placeholder="e.g., Dr. Rohan Verma" autocomplete="name" />
+          </label>
+          <label>
+            <span data-i18n="auth_email">Email Address</span>
+            <input type="email" id="authEmail" required value="doctor@swasthyasetu.in" placeholder="you@example.com" autocomplete="email" />
+          </label>
+          <label>
+            <span data-i18n="auth_password">Password</span>
+            <input type="password" id="authPassword" required value="demo123" minlength="4" placeholder="Minimum 4 characters" autocomplete="current-password" />
+          </label>
+          <div id="authError" class="auth-error" style="display:none;"></div>
+          <button type="submit" class="btn btn-primary full-w" id="authSubmitBtn" data-i18n="auth_signin_btn">Sign In to Portal</button>
+        </form>
+
+        <div class="auth-divider"><span>OR</span></div>
+
+        <button type="button" class="btn btn-soft full-w guest-btn" id="continueGuestBtn" data-i18n="auth_guest_btn">Continue as Guest →</button>
+
+        <div class="demo-creds">
+          <span id="demoCredHint">Demo account pre-filled — password: <strong>demo123</strong></span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="app-shell portal-locked" id="appShell">
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+            <path d="M9 12h2l1.2-3 1.8 6 1-3h2"/>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title">SwasthyaSetu AI</div>
+          <div class="brand-sub" data-i18n="brand_sub">Rural &amp; Connected Health</div>
+        </div>
+      </div>
+
+      <div class="portal-pill-sidebar" id="sidebarPortalLabel">Doctor Portal</div>
+
+      <nav class="nav-list" aria-label="Primary Navigation">
+        <button class="nav-item active" data-tab="triage" data-roles="doctor">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+          <span data-i18n="nav_triage">Triage Queue</span>
+        </button>
+        <button class="nav-item" data-tab="asha" data-roles="asha">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          <span data-i18n="nav_asha">ASHA Field View</span>
+        </button>
+        <button class="nav-item" data-tab="patient" data-roles="doctor,patient">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+          <span data-i18n="nav_patient">My Recovery</span>
+        </button>
+        <button class="nav-item" data-tab="rxlens" data-roles="doctor,patient,asha">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg>
+          <span data-i18n="nav_rxlens">Reports &amp; MedSafe</span>
+        </button>
+        <button class="nav-item" data-tab="assistant" data-roles="asha,patient">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
+          <span data-i18n="nav_assistant">Voice Care Guide</span>
+        </button>
+        <button class="nav-item" data-tab="handoff" data-roles="doctor">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+          <span data-i18n="nav_handoff">Doctor Handoff</span>
+        </button>
+        <button class="nav-item" data-tab="lab" data-roles="doctor">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h0a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h0a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v0a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          <span data-i18n="nav_lab">AI Lab &amp; Benchmark</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="user-badge" id="userBadge">
+          <div class="user-avatar" id="userAvatar">D</div>
+          <div style="min-width:0;">
+            <div class="user-name" id="userName">Guest</div>
+            <div class="user-role-sub" id="userRoleSub">Doctor</div>
+          </div>
+          <button id="signOutBtn" class="link-btn" style="margin-left:auto;color:#fca5a5;" data-i18n="sign_out">Sign Out</button>
+        </div>
+        <div class="engine-pill" id="engineStatus">
+          <span class="dot"></span>
+          <span data-i18n="engine_offline">Offline Vector RAG</span>
+        </div>
+        <div class="sidebar-links">
+          <a href="/docs" target="_blank" rel="noopener">API Docs ↗</a>
+          <button id="resetDemoBtn" class="link-btn" data-i18n="reset_demo" title="Restore initial synthetic demo data">Reset Demo</button>
+        </div>
+        <div class="disclaimer-mini" data-i18n="disclaimer_mini">
+          Decision-support &amp; risk screening only — not a medical diagnosis. Synthetic demo cohort.
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <div class="main-wrap">
+      <header class="topbar">
+        <div class="topbar-left">
+          <h1 id="pageTitle">Clinician Triage Queue</h1>
+          <p id="pageSubtitle">Post-discharge deterioration monitoring prioritized by NEWS2 &amp; hybrid risk</p>
+        </div>
+        <div class="topbar-right">
+          <label class="select-wrap" for="globalLangSelect">
+            <span class="select-label" data-i18n="lang_label">Language</span>
+            <select id="globalLangSelect">
+              <option value="en">English</option>
+              <option value="kn">ಕನ್ನಡ</option>
+              <option value="hi">हिंदी</option>
+              <option value="ta">தமிழ்</option>
+            </select>
+          </label>
+          <label class="select-wrap" id="activePatientWrap" data-roles="doctor" for="activePatientSelect">
+            <span class="select-label" data-i18n="active_patient">Active Patient</span>
+            <select id="activePatientSelect"></select>
+          </label>
+          <div class="my-patient-chip role-hidden" id="myPatientChip" data-roles="patient">
+            <span>👤</span>
+            <select id="familyMemberSelect" class="family-select" aria-label="Family Member"></select>
+            <button type="button" class="mini-plus-btn" id="openFamilyModalBtn" title="Add Family Member (Mom/Dad/Child)">+</button>
+          </div>
+          <button class="btn btn-soft btn-sm role-hidden" id="visitDoctorPackBtn" data-roles="patient" data-i18n="visit_pack_btn">📄 Visit Doctor Pack</button>
+          <button class="btn btn-soft btn-sm" id="openQrCardBtn" data-roles="doctor,asha,patient" data-i18n="qr_card_btn">ABHA QR Card</button>
+          <button class="btn btn-primary" id="newPatientBtn" data-roles="doctor" data-i18n="enroll_btn">+ Enroll Patient</button>
+          <button class="btn btn-danger-soft btn-sm" id="openAuthBtn" data-i18n="sign_out">Logout</button>
+        </div>
+      </header>
+
+      <main class="content">
+        <!-- TAB 1: TRIAGE QUEUE -->
+        <section id="tab-triage" class="tab-panel active">
+          <div class="kpi-grid" id="kpiGrid"></div>
+
+          <div class="grid-2-wide">
+            <div class="card">
+              <div class="card-head">
+                <div>
+                  <h2 data-i18n="queue_heading">Prioritized Recovery Queue</h2>
+                  <p class="muted" data-i18n="queue_sub">Sorted live by composite deterioration risk (NEWS2 + trends + Rx safety)</p>
+                </div>
+                <div class="filter-pills" id="riskFilterPills">
+                  <button class="pill active" data-filter="all" data-i18n="filter_all">All</button>
+                  <button class="pill" data-filter="Critical" data-i18n="filter_critical">Critical</button>
+                  <button class="pill" data-filter="Elevated" data-i18n="filter_elevated">Elevated</button>
+                  <button class="pill" data-filter="Stable" data-i18n="filter_stable">Stable</button>
+                </div>
+              </div>
+              <div id="patientQueue" class="queue-list"></div>
+            </div>
+
+            <div class="card">
+              <div class="card-head">
+                <div>
+                  <h2 data-i18n="alerts_heading">Active Clinical Alerts</h2>
+                  <p class="muted" data-i18n="alerts_sub">Escalations &amp; high-risk medication flags</p>
+                </div>
+              </div>
+              <div id="alertsFeed" class="alerts-feed"></div>
+            </div>
+          </div>
+
+          <!-- FEATURE 7: VILLAGE RISK & FEVER HOTSPOT HEATMAP (DOCTOR) -->
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <h2 data-i18n="hotspot_h">Village Risk &amp; Fever Hotspot Map</h2>
+                <p class="muted" data-i18n="hotspot_sub">Aggregates ASHA screenings by village to spot high-risk &amp; infectious clusters</p>
+              </div>
+              <span class="badge badge-amber" id="hotspotSummaryBadge">Live Public Health</span>
+            </div>
+            <div id="clusterAlertBanner" class="stack-sm" style="margin-bottom:12px;"></div>
+            <div id="villageHotspotGrid" class="hotspot-grid"></div>
+          </div>
+        </section>
+
+        <!-- TAB 1B: ASHA FIELD WORKER VIEW -->
+        <section id="tab-asha" class="tab-panel">
+          <div class="asha-bar card">
+            <div>
+              <div class="asha-chain"><span data-i18n="asha_chain_prefix">Care Chain:</span> <strong data-i18n="role_patient">Patient</strong> → <span class="badge badge-green" data-i18n="role_asha_full">ASHA Worker</span> → <strong data-i18n="role_doctor">PHC / Doctor</strong></div>
+              <p class="muted" data-i18n="asha_sub">Voice-friendly village screening, ANC/immunization follow-ups &amp; one-tap doctor referrals</p>
+            </div>
+            <div class="btn-row">
+              <label class="offline-toggle">
+                <input type="checkbox" id="ashaOfflineToggle" />
+                <span id="ashaNetLabel" data-i18n="asha_online">Online (Live SQLite)</span>
+              </label>
+              <button class="btn btn-soft btn-sm" id="ashaSyncBtn" style="display:none;"><span data-i18n="asha_sync_now">Sync Now</span> (<span id="ashaPendingCount">0</span>)</button>
+            </div>
+          </div>
+
+          <div class="kpi-grid" id="ashaKpiGrid"></div>
+
+          <div class="card priority-card">
+            <div class="card-head">
+              <div>
+                <h2 data-i18n="asha_priority_h">Visit These 3 Households First Today</h2>
+                <p class="muted" data-i18n="asha_priority_sub">Auto-prioritized by clinical risk, pregnancy status &amp; overdue vaccination/ANC checkups</p>
+              </div>
+              <span class="badge badge-red" data-i18n="asha_route_badge">Field Priority Route</span>
+            </div>
+            <div id="ashaPriorityTop3" class="grid-3"></div>
+          </div>
+
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-head">
+                <div>
+                  <h2 data-i18n="asha_reg_h">Quick Register &amp; Guided Screening</h2>
+                  <p class="muted" data-i18n="asha_reg_sub">Speak or type symptoms, BP, sugar &amp; pregnancy status</p>
+                </div>
+                <div class="btn-row">
+                  <select id="ashaLangSelect" class="mini-select" aria-label="ASHA Language">
+                    <option value="kn">ಕನ್ನಡ</option>
+                    <option value="hi">हिंदी</option>
+                    <option value="ta">தமிழ்</option>
+                    <option value="en">English</option>
+                  </select>
+                  <button type="button" class="btn btn-icon btn-sm" id="ashaVoiceBtn" title="Speak patient notes/symptoms">🎤 Voice</button>
+                </div>
+              </div>
+              <form id="ashaForm" class="form-grid">
+                <label>Patient Name<input type="text" id="asName" required placeholder="e.g., Gowramma K" /></label>
+                <label>Village / Hamlet<input type="text" id="asVillage" required placeholder="e.g., Mandya East" /></label>
+                <label>Age<input type="number" id="asAge" min="0" max="120" value="28" required /></label>
+                <label>Sex
+                  <select id="asSex">
+                    <option value="Female">Female</option>
+                    <option value="Male">Male</option>
+                    <option value="Other">Other</option>
+                  </select>
+                </label>
+                <label>Category
+                  <select id="asCategory">
+                    <option value="general">General</option>
+                    <option value="pregnant">Pregnant / ANC</option>
+                    <option value="child">Child / Immunization</option>
+                    <option value="chronic">Chronic / Post-Discharge</option>
+                  </select>
+                </label>
+                <label>Pregnancy Status
+                  <select id="asPregStatus">
+                    <option value="none">Not Pregnant</option>
+                    <option value="pregnant">Pregnant (ANC)</option>
+                    <option value="postpartum">Postpartum (PNC)</option>
+                  </select>
+                </label>
+                <label>Pregnancy Weeks (if ANC)<input type="number" id="asPregWeeks" min="1" max="44" placeholder="e.g., 30" /></label>
+                <label>Systolic BP (mmHg)<input type="number" id="asSbp" min="50" max="260" placeholder="e.g., 146" /></label>
+                <label>Diastolic BP (mmHg)<input type="number" id="asDbp" min="30" max="160" placeholder="e.g., 94" /></label>
+                <label>Blood Sugar (mg/dL)<input type="number" id="asSugar" min="20" max="600" placeholder="e.g., 185" /></label>
+                <label class="span-2">Vaccine Due (if child/ANC)<input type="text" id="asVaccine" placeholder="e.g., MR-1 / TT-2" /></label>
+                <div class="span-2">
+                  <div class="field-title">Symptoms (tap any present):</div>
+                  <div class="chip-grid" id="ashaSymptomChips"></div>
+                </div>
+                <label class="span-2">Field Notes / Voice Transcript
+                  <input type="text" id="asNotes" placeholder="Speak with 🎤 or type observations..." />
+                </label>
+                <div class="span-2 btn-row">
+                  <button type="submit" class="btn btn-primary full-w" data-i18n="asha_screen_btn">Screen &amp; Save Household</button>
+                </div>
+              </form>
+              <div id="ashaScreenResult" class="triage-output" style="display:none;"></div>
+            </div>
+
+            <div class="card">
+              <div class="card-head">
+                <div>
+                  <h2 data-i18n="asha_followup_h">Follow-Up Tracker</h2>
+                  <p class="muted" data-i18n="asha_followup_sub">Revisits, pregnant women due for checkups &amp; child immunizations</p>
+                </div>
+                <div class="filter-pills" id="ashaFilterPills">
+                  <button class="pill active" data-af="all" data-i18n="asha_f_all">All</button>
+                  <button class="pill" data-af="high" data-i18n="asha_f_high">High-Risk</button>
+                  <button class="pill" data-af="pregnant" data-i18n="asha_f_anc">ANC</button>
+                  <button class="pill" data-af="child" data-i18n="asha_f_vax">Vaccines</button>
+                </div>
+              </div>
+              <div id="ashaFollowupList" class="queue-list"></div>
+            </div>
+          </div>
+
+          <!-- ASHA OUTBREAK / TB QUICK FLAG & ESSENTIAL KIT STOCK TRACKER -->
+          <div class="grid-2">
+            <div class="card outbreak-card">
+              <div class="card-head">
+                <div>
+                  <h2 data-i18n="asha_outbreak_h">Outbreak / Dengue &amp; TB Quick Flag</h2>
+                  <p class="muted" data-i18n="asha_outbreak_sub">3-tap village surveillance alert — updates Doctor's Hotspot Map live</p>
+                </div>
+                <span class="badge badge-amber">Live Surveillance</span>
+              </div>
+              <form id="ashaOutbreakForm" class="form-grid">
+                <label>Village / Hamlet<input type="text" id="obVillage" required placeholder="e.g., Keregodi Hamlet" value="Keregodi Hamlet" /></label>
+                <label>Flag Type
+                  <select id="obType">
+                    <option value="fever_cluster">🦟 Fever / Dengue Cluster</option>
+                    <option value="tb_cough">🫁 2-Week Cough (TB Check)</option>
+                  </select>
+                </label>
+                <label>Cases Count<input type="number" id="obCount" min="1" max="50" value="2" /></label>
+                <label>Resident / Note<input type="text" id="obNotes" placeholder="e.g., High fever with rash" /></label>
+                <div class="span-2">
+                  <button type="submit" class="btn btn-danger-soft full-w" data-i18n="asha_outbreak_btn">🚨 Report Surveillance Flag to PHC / Doctor</button>
+                </div>
+              </form>
+            </div>
+
+            <div class="card">
+              <div class="card-head">
+                <div>
+                  <h2 data-i18n="asha_kit_h">ASHA Field Kit Stock Tracker</h2>
+                  <p class="muted" data-i18n="asha_kit_sub">Tap − / + to update field bag &amp; flag items needing PHC refill</p>
+                </div>
+                <span class="badge badge-amber" id="ashaKitLowBadge">0 Low Stock</span>
+              </div>
+              <div id="ashaKitGrid" class="kit-grid"></div>
+            </div>
+          </div>
+
+          <!-- MONTHLY ASHA PERFORMANCE & INCENTIVE REGISTER -->
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <h2 data-i18n="asha_report_h">Monthly ASHA Report &amp; Incentive Register</h2>
+                <p class="muted" id="ashaReportMeta">Auto-tallied screenings, ANC, immunizations &amp; referrals for PHC submission</p>
+              </div>
+              <div class="btn-row no-print">
+                <a class="btn btn-soft btn-sm" href="/api/asha/monthly-report.csv" download data-i18n="export_csv_btn">⬇ Export CSV</a>
+                <button type="button" class="btn btn-primary btn-sm" id="printAshaReportBtn" data-i18n="print_report_btn">🖨 Print Report</button>
+              </div>
+            </div>
+            <div id="ashaMonthlyReportBox"></div>
+          </div>
+        </section>
+
+        <!-- TAB 2: PATIENT RECOVERY -->
+        <section id="tab-patient" class="tab-panel">
+          <div id="patientBanner"></div>
+
+          <!-- PERSONAL DAILY WELLNESS & GOAL TRACKER (PATIENT ONLY) -->
+          <div class="card wellness-card" data-roles="patient">
+            <div class="card-head" style="margin-bottom:10px;">
+              <div>
+                <h2 data-i18n="wellness_h">My Daily Wellness Goals</h2>
+                <p class="muted" data-i18n="wellness_sub">Track hydration, walking, tablets &amp; daily check-in — private to your account</p>
+              </div>
+              <span class="badge badge-green" id="wellnessPctBadge">0% Today</span>
+            </div>
+            <div class="wellness-grid">
+              <div class="wellness-tile">
+                <div class="wt-top"><span>💧 <strong data-i18n="water_lbl">Water Intake</strong></span><span id="waterCount">0 / 8</span></div>
+                <div class="bar-track"><div class="bar-fill s0" id="waterBar" style="width:0%;"></div></div>
+                <div class="btn-row" style="margin-top:8px;">
+                  <button type="button" class="btn btn-soft btn-sm" id="addWaterBtn">+1 Glass</button>
+                  <button type="button" class="btn btn-soft btn-sm" id="resetWaterBtn">Reset</button>
+                </div>
+              </div>
+              <div class="wellness-tile">
+                <div class="wt-top"><span>🚶 <strong data-i18n="walk_lbl">Daily Walking</strong></span><span id="walkCount">0 / 30 min</span></div>
+                <div class="bar-track"><div class="bar-fill s0" id="walkBar" style="width:0%;"></div></div>
+                <div class="btn-row" style="margin-top:8px;">
+                  <button type="button" class="btn btn-soft btn-sm" id="addWalkBtn">+10 min</button>
+                  <button type="button" class="btn btn-soft btn-sm" id="resetWalkBtn">Reset</button>
+                </div>
+              </div>
+              <div class="wellness-tile">
+                <div class="wt-top"><span>💊 <strong data-i18n="med_goal_lbl">Tablets Taken</strong></span><span id="medGoalCount">0 / 0</span></div>
+                <div class="bar-track"><div class="bar-fill s0" id="medGoalBar" style="width:0%;"></div></div>
+                <div class="muted" style="margin-top:8px;font-size:11.5px;" id="medGoalHint">Tap pills below to update</div>
+              </div>
+              <div class="wellness-tile">
+                <div class="wt-top"><span>📋 <strong data-i18n="checkin_goal_lbl">Health Diary</strong></span><span id="diaryCountBadge">0 entries</span></div>
+                <div class="bar-track"><div class="bar-fill s0" id="diaryGoalBar" style="width:100%;"></div></div>
+                <div class="muted" style="margin-top:8px;font-size:11.5px;" data-i18n="private_only_note">🔒 Only your personal data is shown</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid-2-wide">
+            <div class="card">
+              <div class="card-head">
+                <div>
+                  <h2 data-i18n="trend_heading">Longitudinal Vitals Trend</h2>
+                  <p class="muted" data-i18n="trend_sub">Early silent-drift detection from Day 1 discharge baseline</p>
+                </div>
+                <div class="metric-tabs" id="chartMetricTabs">
+                  <button class="pill active" data-metric="spo2">SpO₂ %</button>
+                  <button class="pill" data-metric="heart_rate">HR bpm</button>
+                  <button class="pill" data-metric="systolic_bp">Systolic BP</button>
+                  <button class="pill" data-metric="respiratory_rate">Resp Rate</button>
+                </div>
+              </div>
+              <div id="trendChart" class="chart-box"></div>
+              <div id="trendSignals" class="signal-list"></div>
+            </div>
+
+            <div class="card">
+              <div class="card-head">
+                <div>
+                  <h2 data-i18n="news2_heading">NEWS2 Early Warning Breakdown</h2>
+                  <p class="muted" id="news2Meta">Royal College of Physicians clinical standard</p>
+                </div>
+                <div id="news2TotalBadge"></div>
+              </div>
+              <div id="news2Bars" class="news2-bars"></div>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-head">
+                <div>
+                  <h2 data-i18n="checkin_heading">60-Second Daily Check-In</h2>
+                  <p class="muted" data-i18n="checkin_sub">Submit vitals &amp; symptoms to recompute live risk score</p>
+                </div>
+                <button type="button" class="btn btn-soft btn-sm" id="simulateDeteriorationBtn" data-i18n="sim_spike_btn">Simulate Spike</button>
+              </div>
+              <form id="checkinForm" class="form-grid">
+                <label>SpO₂ (%)<input type="number" id="ciSpo2" min="60" max="100" step="1" required /></label>
+                <label>Heart Rate (bpm)<input type="number" id="ciHr" min="30" max="220" step="1" required /></label>
+                <label>Respiratory Rate (/min)<input type="number" id="ciRr" min="6" max="55" step="1" required /></label>
+                <label>Systolic BP (mmHg)<input type="number" id="ciSbp" min="60" max="250" step="1" required /></label>
+                <label>Diastolic BP (mmHg)<input type="number" id="ciDbp" min="35" max="150" step="1" required /></label>
+                <label>Temperature (°C)<input type="number" id="ciTemp" min="34" max="42.5" step="0.1" required /></label>
+                <label>Consciousness (ACVPU)
+                  <select id="ciAcvpu">
+                    <option value="A">A — Alert</option>
+                    <option value="C">C — New Confusion</option>
+                    <option value="V">V — Voice Response</option>
+                    <option value="P">P — Pain Response</option>
+                    <option value="U">U — Unresponsive</option>
+                  </select>
+                </label>
+                <label>Pain Score (0–10)<input type="number" id="ciPain" min="0" max="10" value="2" /></label>
+                <label>Doses Taken Today<input type="number" id="ciAdhTaken" min="0" max="15" value="3" /></label>
+                <label>Total Prescribed Today<input type="number" id="ciAdhTotal" min="1" max="15" value="4" /></label>
+                <label class="checkbox-inline span-2">
+                  <input type="checkbox" id="ciO2" /> On supplemental oxygen
+                </label>
+
+                <div class="span-2">
+                  <div class="field-title">Symptoms (check any active)</div>
+                  <div class="chip-grid" id="symptomChips"></div>
+                </div>
+
+                <label class="span-2">Patient Note
+                  <input type="text" id="ciNotes" placeholder="e.g., Needed extra pillow to breathe comfortably..." />
+                </label>
+                <div class="span-2">
+                  <button type="submit" class="btn btn-primary full-w" data-i18n="checkin_btn">Log Check-In &amp; Recompute Risk</button>
+                </div>
+              </form>
+            </div>
+
+            <div class="stack-col">
+              <div class="card">
+                <div class="card-head">
+                  <div>
+                    <h2 data-i18n="explain_heading">Why This Risk Score? (Explainability)</h2>
+                    <p class="muted" data-i18n="explain_sub">Transparent SHAP-style factor contribution</p>
+                  </div>
+                  <span class="chip-neutral" id="confidenceBadge">Confidence —</span>
+                </div>
+                <div id="contributionBars" class="contrib-list"></div>
+              </div>
+
+              <div class="card">
+                <div class="card-head">
+                  <div>
+                    <h2 data-i18n="meds_heading">Today's Medication Checklist</h2>
+                    <p class="muted" data-i18n="meds_sub">Tap to record dose taken</p>
+                  </div>
+                </div>
+                <div id="patientMedsList" class="med-checklist"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- FEATURE 2: VISUAL PILL-BOX SCHEDULE & CAREGIVER WHATSAPP/SMS ALERT (PATIENT ONLY) -->
+          <div class="grid-2-wide" data-roles="patient">
+            <div class="card">
+              <div class="card-head">
+                <div>
+                  <h2 data-i18n="pillbox_h">Visual Pill-Box Schedule</h2>
+                  <p class="muted" data-i18n="pillbox_sub">Morning / Afternoon / Night icon timeline for easy adherence</p>
+                </div>
+                <button type="button" class="btn btn-primary btn-sm" id="toggleAddPillBtn" data-i18n="add_pill_btn">+ Add Pill</button>
+              </div>
+              <form id="addPillForm" class="add-pill-form" style="display:none;">
+                <div class="form-grid">
+                  <label>
+                    <span data-i18n="pill_name_lbl">Pill / Medicine Name</span>
+                    <input type="text" id="newPillName" required placeholder="e.g., Metformin, Vitamin D" />
+                  </label>
+                  <label>
+                    <span data-i18n="pill_dose_lbl">Dose</span>
+                    <input type="text" id="newPillDose" placeholder="e.g., 500 mg / 1 tab" value="500 mg" />
+                  </label>
+                  <label>
+                    <span data-i18n="pill_stock_lbl">Tablets Left (Refill Alert)</span>
+                    <input type="number" id="newPillStock" min="0" max="500" placeholder="e.g., 10" />
+                  </label>
+                  <label>
+                    <span data-i18n="pill_purpose_lbl">Purpose / Note (optional)</span>
+                    <input type="text" id="newPillPurpose" placeholder="e.g., After food, Blood sugar" />
+                  </label>
+                  <div class="span-2">
+                    <div class="field-title" data-i18n="pill_sched_lbl">Select Schedule (choose one or more)</div>
+                    <div class="chip-grid" id="newPillScheduleChips">
+                      <button type="button" class="sym-chip selected" data-pslot="Morning">☀️ Morning</button>
+                      <button type="button" class="sym-chip" data-pslot="Afternoon">🌤️ Afternoon</button>
+                      <button type="button" class="sym-chip" data-pslot="Night">🌙 Night</button>
+                      <button type="button" class="sym-chip" data-pslot="As needed">🩺 As needed</button>
+                    </div>
+                  </div>
+                  <div class="span-2 btn-row end">
+                    <button type="button" class="btn btn-soft btn-sm" id="cancelAddPillBtn">Cancel</button>
+                    <button type="submit" class="btn btn-primary btn-sm" data-i18n="save_pill_btn">Save Pill to Box</button>
+                  </div>
+                </div>
+              </form>
+              <div id="pillBoxGrid" class="pillbox-grid"></div>
+            </div>
+
+            <div class="card">
+              <div class="card-head">
+                <div>
+                  <h2 data-i18n="caregiver_h">Caregiver WhatsApp &amp; SMS Alert</h2>
+                  <p class="muted" data-i18n="caregiver_sub">Send one-tap multilingual risk &amp; missed-dose update to family</p>
+                </div>
+              </div>
+              <div id="caregiverAlertBox" class="caregiver-box">
+                <form id="caregiverContactForm" class="wa-config-form">
+                  <label>
+                    <span data-i18n="wa_name_label">Caregiver Name</span>
+                    <input type="text" id="waNameInput" placeholder="e.g., Sunita (Daughter)" />
+                  </label>
+                  <label>
+                    <span data-i18n="wa_number_label">Caregiver WhatsApp Number</span>
+                    <input type="tel" id="waPhoneInput" placeholder="+91 98765 43210" required />
+                  </label>
+                  <button type="submit" class="btn btn-primary btn-sm" id="waSaveBtn" data-i18n="wa_save_btn">Save Number</button>
+                </form>
+                <div class="muted" id="waHintLine" data-i18n="wa_saved_hint">Enter 10-digit mobile or +91 number to send alerts directly.</div>
+                <div class="wa-preview" id="waPreviewText">Loading patient alert summary...</div>
+                <div class="btn-row">
+                  <a class="btn btn-whatsapp btn-sm" id="waSendLink" href="https://wa.me/" target="_blank" rel="noopener" data-i18n="send_whatsapp">Send on WhatsApp ↗</a>
+                  <a class="btn btn-soft btn-sm" id="smsSendLink" href="sms:" data-i18n="send_sms">Send SMS</a>
+                  <button type="button" class="btn btn-soft btn-sm" id="copyCaregiverBtn" data-i18n="copy_alert">Copy Message</button>
+                </div>
+
+                <div class="divider" style="margin:10px 0;"></div>
+                <div class="rem-head">
+                  <strong>⏰ Automatic Tablet-Time Reminder</strong>
+                  <span class="chip-neutral" id="remProviderBadge">Checking provider...</span>
+                </div>
+                <form id="reminderScheduleForm" class="rem-grid">
+                  <label>☀️ Morning<input type="time" id="remMorning" value="08:00" /></label>
+                  <label>🌤️ Afternoon<input type="time" id="remAfternoon" value="14:00" /></label>
+                  <label>🌙 Night<input type="time" id="remNight" value="21:00" /></label>
+                  <label class="checkbox-inline" style="align-self:end;padding-bottom:6px;">
+                    <input type="checkbox" id="remEnabled" checked /> Auto-On
+                  </label>
+                  <div class="rem-actions">
+                    <button type="submit" class="btn btn-primary btn-sm">Save Times</button>
+                    <button type="button" class="btn btn-soft btn-sm" id="testReminderNowBtn">🔔 Test Due Now</button>
+                  </div>
+                </form>
+                <div class="muted" id="remModeNote" style="font-size:11.3px;">
+                  Fires automatic voice + chime + notification when tablet time hits. Configure Meta/Twilio/CallMeBot in <code>.env</code> for silent background WhatsApp sends.
+                </div>
+                <div id="reminderLogList" class="rem-log"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- FEATURE 5: PREVENTIVE "WHAT-IF" CHRONIC RISK SIMULATOR (PATIENT ONLY) -->
+          <div class="card" data-roles="patient">
+            <div class="card-head">
+              <div>
+                <h2 data-i18n="sim_h">Preventive "What-If" Risk Simulator</h2>
+                <p class="muted" data-i18n="sim_sub">Drag lifestyle sliders to see projected 90-day chronic risk drop</p>
+              </div>
+              <span class="badge badge-green" id="simDeltaBadge">Projected Drop: —</span>
+            </div>
+            <div class="grid-2-wide">
+              <div class="sim-sliders">
+                <label><span>Daily Walking: <strong id="simWalkVal">15</strong> min/day</span><input type="range" id="simWalk" min="0" max="60" step="5" value="15" /></label>
+                <label><span>Salt Intake: <strong id="simSaltVal">5.5</strong> g/day</span><input type="range" id="simSalt" min="2" max="10" step="0.5" value="5.5" /></label>
+                <label><span>Medication Adherence: <strong id="simAdhVal">70</strong>%</span><input type="range" id="simAdh" min="20" max="100" step="5" value="70" /></label>
+                <label><span>Weight Change (90d): <strong id="simWtVal">0</strong> kg</span><input type="range" id="simWt" min="-6" max="4" step="0.5" value="0" /></label>
+                <div id="simTipBox" class="signal-item ok" style="margin-top:6px;"></div>
+              </div>
+              <div id="simChartBox" class="chart-box"></div>
+            </div>
+          </div>
+
+          <!-- MY PROFILE, APPOINTMENTS & PERSONAL CHECK-IN DIARY (PATIENT ONLY) -->
+          <div class="grid-3" data-roles="patient">
+            <div class="card">
+              <div class="card-head">
+                <div>
+                  <h2 data-i18n="my_profile_h">My Health Profile</h2>
+                  <p class="muted" data-i18n="my_profile_sub">Keep your own health details up to date</p>
+                </div>
+              </div>
+              <form id="myProfileForm" class="form-grid">
+                <label>Age<input type="number" id="mpAge" min="0" max="120" required /></label>
+                <label>Sex
+                  <select id="mpSex"><option>Female</option><option>Male</option><option>Other</option></select>
+                </label>
+                <label class="span-2">Main Condition / Goal<input type="text" id="mpCondition" placeholder="e.g., Diabetes, Post-Surgery, Wellness" /></label>
+                <label class="span-2">Allergies (comma-separated)<input type="text" id="mpAllergies" placeholder="e.g., Penicillin, None" /></label>
+                <label class="span-2">Other Conditions<input type="text" id="mpComorb" placeholder="e.g., BP, Thyroid" /></label>
+                <div class="span-2"><button type="submit" class="btn btn-primary btn-sm full-w" data-i18n="save_profile_btn">Save My Profile</button></div>
+              </form>
+            </div>
+
+            <div class="card">
+              <div class="card-head">
+                <div>
+                  <h2 data-i18n="appt_h">My Doctor Appointments</h2>
+                  <p class="muted" data-i18n="appt_sub">Save upcoming PHC, OPD or tele-consult dates</p>
+                </div>
+              </div>
+              <form id="apptForm" class="form-grid" style="margin-bottom:12px;">
+                <label class="span-2">Doctor Name<input type="text" id="apDoctor" required placeholder="e.g., Dr. Ananya Sharma" /></label>
+                <label>Date<input type="date" id="apDate" required /></label>
+                <label>Time<input type="time" id="apTime" value="10:30" /></label>
+                <label class="span-2">Clinic / Notes<input type="text" id="apReason" placeholder="e.g., Mandya PHC — 7-day follow-up" /></label>
+                <div class="span-2"><button type="submit" class="btn btn-soft btn-sm full-w" data-i18n="add_appt_btn">+ Save Appointment</button></div>
+              </form>
+              <div id="myAppointmentsList" class="stack-sm"></div>
+            </div>
+
+            <div class="card">
+              <div class="card-head">
+                <div>
+                  <h2 data-i18n="diary_h">My Check-In Diary</h2>
+                  <p class="muted" data-i18n="diary_sub">Your own recent readings &amp; recovery notes</p>
+                </div>
+              </div>
+              <div id="myDiaryList" class="audit-list" style="max-height:320px;"></div>
+            </div>
+          </div>
+
+          <!-- INDIAN DIET COACH & SMART DOCTOR QUESTIONS + PHOTO WOUND/SYMPTOM TRACKER (PATIENT ONLY) -->
+          <div class="grid-2" data-roles="patient">
+            <div class="card">
+              <div class="card-head">
+                <div>
+                  <h2 data-i18n="diet_h">Indian Diet &amp; Recovery Coach</h2>
+                  <p class="muted" data-i18n="diet_sub">Personalized to your own condition &amp; labs</p>
+                </div>
+                <div class="chip-row" id="dietFocusTags"></div>
+              </div>
+              <div id="indianDietBox" class="diet-grid"></div>
+              <p class="muted" id="dietNoteLine" style="margin-top:10px;font-size:11.6px;"></p>
+            </div>
+
+            <div class="stack-col">
+              <div class="card">
+                <div class="card-head">
+                  <div>
+                    <h2 data-i18n="smart_q_h">Tele-Consult Prep &amp; Questions</h2>
+                    <p class="muted" data-i18n="smart_q_sub">Auto-generated from your labs, meds &amp; risk score</p>
+                  </div>
+                  <a href="https://esanjeevani.mohfw.gov.in/" target="_blank" rel="noopener" class="btn btn-soft btn-sm">eSanjeevani OPD ↗</a>
+                </div>
+                <ul id="smartQuestionsList" class="smart-q-list"></ul>
+                <div id="teleChecklistBox" class="muted" style="margin-top:8px;font-size:11.8px;"></div>
+              </div>
+
+              <div class="card">
+                <div class="card-head">
+                  <div>
+                    <h2 data-i18n="photo_h">Photo Wound / Symptom Tracker</h2>
+                    <p class="muted" data-i18n="photo_sub">Compare Day 1 vs. today side-by-side (saved privately in browser)</p>
+                  </div>
+                  <label class="btn btn-soft btn-sm" style="cursor:pointer;">
+                    <span data-i18n="photo_add_btn">+ Add Photo</span>
+                    <input type="file" id="symptomPhotoInput" accept="image/*" capture="environment" hidden />
+                  </label>
+                </div>
+                <div id="symptomPhotoGrid" class="photo-track-grid"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 3: RXLENS & MEDSAFE -->
+        <section id="tab-rxlens" class="tab-panel">
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-head">
+                <div>
+                  <h2 data-i18n="rx_scan_h">RxLens Document Scanner (PDF / TXT / Photo)</h2>
+                  <p class="muted" data-i18n="rx_scan_sub">Real server-side PyMuPDF extraction + clinical rule engine</p>
+                </div>
+              </div>
+
+              <div id="dropZone" class="dropzone">
+                <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                <div class="dz-title" data-i18n="rx_drop_title">Drop lab report, prescription PDF, or photo</div>
+                <div class="dz-sub" data-i18n="rx_drop_sub">PDF/TXT parsed offline via PyMuPDF • Photo OCR via optional ANTHROPIC_API_KEY</div>
+                <input type="file" id="rxFileInput" accept=".pdf,.txt,.png,.jpg,.jpeg,.webp" hidden />
+              </div>
+
+              <div class="btn-row" style="margin-top:12px;">
+                <button type="button" class="btn btn-soft btn-sm" id="openCameraBtn" data-i18n="cam_btn">📷 Scan with Camera</button>
+              </div>
+              <div id="cameraPanel" class="camera-panel" style="display:none;">
+                <video id="cameraVideo" autoplay playsinline muted></video>
+                <canvas id="cameraCanvas" hidden></canvas>
+                <div class="btn-row" style="margin-top:8px;">
+                  <button type="button" class="btn btn-primary btn-sm" id="captureSnapBtn">Capture &amp; Enhance Scan</button>
+                  <button type="button" class="btn btn-soft btn-sm" id="closeCameraBtn">Close Camera</button>
+                </div>
+                <div id="cameraScanResult" style="margin-top:8px;"></div>
+              </div>
+
+              <div class="sample-bar">
+                <div class="field-title">Quick-Load Realistic Sample PDFs (generated with PyMuPDF):</div>
+                <div id="samplePdfButtons" class="sample-buttons"></div>
+              </div>
+
+              <div class="paste-box">
+                <label class="field-title" for="rxTextArea">Or paste prescription / discharge text:</label>
+                <textarea id="rxTextArea" rows="5" placeholder="Example:&#10;Diagnosis: Atrial Fibrillation&#10;eGFR: 42 mL/min, Potassium: 5.4 mmol/L&#10;1. Warfarin 5mg OD Night&#10;2. Ramipril 5mg OD Morning&#10;3. Ibuprofen 400mg PRN"></textarea>
+                <div class="btn-row">
+                  <button class="btn btn-primary" id="parseTextBtn" data-i18n="rx_parse_btn">Analyze Text</button>
+                  <button class="btn btn-soft" id="applyToPatientBtn" disabled data-i18n="rx_apply_btn">Apply Extracted Rx to Active Patient</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-head">
+                <div>
+                  <h2 data-i18n="otc_heading">"Can I Take This?" Live Safety Checker</h2>
+                  <p class="muted" data-i18n="otc_sub">Tests OTC drugs &amp; supplements against active meds, labs &amp; allergies</p>
+                </div>
+              </div>
+              <form id="candidateCheckForm" class="inline-form">
+                <input type="text" id="candidateDrugInput" placeholder="e.g., Ibuprofen, Aspirin, Vitamin K, Paracetamol" required />
+                <button type="submit" class="btn btn-primary" data-i18n="otc_btn">Check Safety</button>
+              </form>
+              <div class="quick-drugs">
+                <button class="pill" data-drug="Ibuprofen">Ibuprofen</button>
+                <button class="pill" data-drug="Aspirin">Aspirin</button>
+                <button class="pill" data-drug="Diclofenac">Diclofenac</button>
+                <button class="pill" data-drug="Omeprazole">Omeprazole</button>
+                <button class="pill" data-drug="Paracetamol">Paracetamol</button>
+                <button class="pill" data-drug="Vitamin K">Vitamin K</button>
+                <button class="pill" data-drug="Potassium Chloride">Potassium</button>
+              </div>
+              <div id="candidateResult" class="checker-result">
+                <p class="muted">Enter any OTC painkiller, supplement, or prescription drug to screen against the active patient's medications and lab panel.</p>
+              </div>
+
+              <div class="divider"></div>
+              <h3>Active Patient Safety Profile</h3>
+              <div id="activePatientDrugAlerts" class="stack-sm"></div>
+            </div>
+          </div>
+
+          <div class="grid-2-wide">
+            <div class="card">
+              <div class="card-head">
+                <div>
+                  <h2 data-i18n="lab_exp_h">Plain-Language Lab Report Explainer</h2>
+                  <p class="muted" data-i18n="lab_exp_sub">Abnormal values flagged with reference ranges in your selected language</p>
+                </div>
+                <div class="lang-switch" id="labLangSwitch">
+                  <button class="pill active" data-llang="en">EN</button>
+                  <button class="pill" data-llang="hi">हिंदी</button>
+                  <button class="pill" data-llang="kn">ಕನ್ನಡ</button>
+                  <button class="pill" data-llang="ta">தமிழ்</button>
+                </div>
+              </div>
+              <div id="labExplainerList" class="stack-sm"></div>
+            </div>
+
+            <div class="card">
+              <div class="card-head">
+                <div>
+                  <h2 data-i18n="lab_trend_h">Longitudinal Lab Trends</h2>
+                  <p class="muted" data-i18n="lab_trend_sub">Tracks key markers across uploaded reports over time</p>
+                </div>
+                <select id="labTrendSelect" class="mini-select"></select>
+              </div>
+              <div id="labTrendChart" class="chart-box"></div>
+            </div>
+          </div>
+
+          <div id="rxResultsCard" class="card" style="display:none;">
+            <div class="card-head">
+              <div>
+                <h2 id="rxResultTitle">Extracted Clinical Summary</h2>
+                <p class="muted" id="rxResultMeta"></p>
+              </div>
+              <div id="rxSummaryChips" class="chip-row"></div>
+            </div>
+            <div class="grid-3">
+              <div>
+                <h3>Medications &amp; Schedule</h3>
+                <div id="rxExtractedMeds" class="stack-sm"></div>
+              </div>
+              <div>
+                <h3>Labs &amp; Vitals</h3>
+                <div id="rxExtractedLabs" class="kv-grid"></div>
+              </div>
+              <div>
+                <h3>Detected Interactions &amp; Flags</h3>
+                <div id="rxExtractedAlerts" class="stack-sm"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 4: VOICE CARE GUIDE -->
+        <section id="tab-assistant" class="tab-panel">
+          <!-- FEATURE 6: HANDS-FREE 3-QUESTION VOICE CHECK-IN -->
+          <div class="card voice-hero">
+            <div class="vh-left">
+              <h2 data-i18n="tap_speak_h">Hands-Free 3-Question Voice Check-In</h2>
+              <p class="muted" data-i18n="tap_speak_sub">Zero-typing spoken triage in your language (asks aloud &amp; speaks back advice)</p>
+              <div id="voiceWizardStatus" class="vw-status">Ready — press the button to start a 3-question spoken check-in.</div>
+              <div id="voiceWizardOptions" class="btn-row" style="margin-top:10px;display:none;"></div>
+            </div>
+            <div class="vh-right">
+              <button type="button" class="btn btn-voice-big" id="startVoiceCheckinBtn" data-i18n="tap_speak_btn">🎙️ Start Voice Check-In</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <h2 data-i18n="gt_heading">Guided Doctor-Style Symptom Triage</h2>
+                <p class="muted" data-i18n="gt_sub">Structured follow-up questions → Risk Level, Care Tier (Home / PHC / 108), Possible Causes &amp; feeds straight into the patient's risk model &amp; Doctor Brief</p>
+              </div>
+              <span class="chip-neutral">Saves to Patient Record</span>
+            </div>
+            <form id="guidedTriageForm" class="triage-grid">
+              <label>Chief Symptom
+                <select id="gtSymptom">
+                  <option value="Fever">Fever</option>
+                  <option value="Shortness of breath / Cough">Shortness of breath / Cough</option>
+                  <option value="Dizziness / Weakness">Dizziness / Weakness</option>
+                  <option value="Vomiting / Diarrhea">Vomiting / Diarrhea</option>
+                  <option value="Chest pain / pressure">Chest pain / pressure</option>
+                  <option value="Surgical wound redness / pain">Surgical wound redness / pain</option>
+                </select>
+              </label>
+              <label>Duration (days)
+                <input type="number" id="gtDuration" min="0" max="90" value="3" />
+              </label>
+              <label>Severity
+                <select id="gtSeverity">
+                  <option value="mild">Mild</option>
+                  <option value="moderate" selected>Moderate</option>
+                  <option value="severe">Severe</option>
+                </select>
+              </label>
+              <label>Temperature (°C, optional)
+                <input type="number" id="gtTemp" step="0.1" min="34" max="43" placeholder="e.g., 38.6" />
+              </label>
+              <div class="span-all">
+                <div class="field-title">Follow-Up Warning Checks (select any present):</div>
+                <div class="chip-grid" id="gtFollowUps"></div>
+              </div>
+              <div class="span-all btn-row">
+                <button type="submit" class="btn btn-primary" data-i18n="gt_btn">Run Structured Triage &amp; Update Risk Model</button>
+              </div>
+            </form>
+            <div id="guidedTriageResult" class="triage-output" style="display:none;"></div>
+          </div>
+
+          <div class="grid-2-wide">
+            <div class="card chat-card">
+              <div class="card-head">
+                <div>
+                  <h2 data-i18n="chat_heading">Multilingual Voice &amp; Lab-Aware Care Guide</h2>
+                  <p class="muted" data-i18n="chat_sub">Auto script detection + Hybrid Vector/BM25 RAG (WHO, ICMR, NHM India)</p>
+                </div>
+                <div class="lang-switch" id="langSwitch">
+                  <button class="pill active" data-lang="en">English</button>
+                  <button class="pill" data-lang="kn">ಕನ್ನಡ</button>
+                  <button class="pill" data-lang="hi">हिंदी</button>
+                  <button class="pill" data-lang="ta">தமிழ்</button>
+                </div>
+              </div>
+
+              <div class="prompt-chips">
+                <button class="pill" data-q="Is my hemoglobin or kidney function low?" data-i18n="chip_labs">Ask About My Labs</button>
+                <button class="pill" data-q="Can I take ibuprofen for my knee pain?" data-i18n="chip_ibu">Can I take ibuprofen?</button>
+                <button class="pill" data-q="ನನಗೆ ಜ್ವರ 3 ದಿನಗಳಿಂದ ಇದೆ, ಏನು ಮಾಡಬೇಕು?" data-i18n="chip_kn">Kannada Fever Query</button>
+                <button class="pill" data-q="Is my hemoglobin low? Explain in Hindi" data-i18n="chip_hi">Explain in Hindi</button>
+                <button class="pill" data-q="I have sudden chest pressure and sweating" data-i18n="chip_emg">Test 108 Emergency</button>
+              </div>
+
+              <div id="chatMessages" class="chat-messages"></div>
+
+              <form id="assistantForm" class="chat-input-bar">
+                <button type="button" id="voiceMicBtn" class="btn btn-icon" title="Speak in English, Hindi, Kannada, or Tamil">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/></svg>
+                </button>
+                <input type="text" id="assistantInput" data-i18n-placeholder="chat_placeholder" placeholder="Type or speak in English, हिंदी, ಕನ್ನಡ, or தமிழ்..." required />
+                <button type="submit" class="btn btn-primary" data-i18n="chat_ask_btn">Ask AI</button>
+              </form>
+            </div>
+
+            <div class="stack-col">
+              <div class="card">
+                <h2 data-i18n="guardrail_h">Safety Guardrail Status</h2>
+                <div id="guardrailBox" class="guardrail-box safe">
+                  <strong>Layer Active — Standby</strong>
+                  <p>Deterministic red-flag detector screens every message before guideline retrieval or LLM generation.</p>
+                </div>
+              </div>
+
+              <div class="card">
+                <h2 data-i18n="citations_h">Grounded Source Citations</h2>
+                <p class="muted" data-i18n="citations_sub">Retrieved excerpts supporting the latest reply</p>
+                <div id="citationsBox" class="stack-sm">
+                  <p class="muted">Ask a question to view retrieved guideline citations and relevance scores.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- FEATURE 3: 108 EMERGENCY & NEARBY PHC LOCATOR -->
+          <div class="card emergency-card">
+            <div class="card-head">
+              <div>
+                <h2 data-i18n="emg_h">108 Emergency &amp; Nearby PHC Locator</h2>
+                <p class="muted" data-i18n="emg_sub">One-tap Indian helplines + GPS hospital lookup + offline village directory</p>
+              </div>
+              <button type="button" class="btn btn-soft btn-sm" id="locateGpsBtn" data-i18n="find_gps_btn">Use My GPS Location</button>
+            </div>
+            <div id="emergencyHotlines" class="hotline-row"></div>
+            <div id="nearbyFacilities" class="grid-2" style="margin-top:14px;"></div>
+            <div id="gpsLinksBox" class="btn-row" style="margin-top:12px;"></div>
+          </div>
+        </section>
+
+        <!-- TAB 5: DOCTOR HANDOFF BRIEF -->
+        <section id="tab-handoff" class="tab-panel">
+          <div class="card handoff-toolbar no-print">
+            <div>
+              <h2 data-i18n="handoff_h">1-Page Physician Handoff Brief (SOAP)</h2>
+              <p class="muted" data-i18n="handoff_sub">Ready to share via tele-consult, WhatsApp PDF, or print before ER/OPD visit</p>
+            </div>
+            <div class="btn-row">
+              <button class="btn btn-soft" id="refreshHandoffBtn" data-i18n="handoff_refresh">Refresh Brief</button>
+              <button class="btn btn-primary" onclick="window.print()" data-i18n="handoff_print">Print / Save as PDF</button>
+            </div>
+          </div>
+          <div id="handoffSheet" class="handoff-sheet card"></div>
+        </section>
+
+        <!-- TAB 6: AI LAB & BENCHMARK -->
+        <section id="tab-lab" class="tab-panel">
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <h2 data-i18n="arch_h">Hybrid Clinical AI Architecture</h2>
+                <p class="muted">Why SwasthyaSetu AI avoids raw LLM hallucinations in healthcare</p>
+              </div>
+            </div>
+            <div class="arch-flow">
+              <div class="arch-node">
+                <div class="arch-step">01</div>
+                <strong>Multimodal Intake</strong>
+                <span>PyMuPDF PDF Parser, Vitals Check-in &amp; Voice STT (EN/HI/TA)</span>
+              </div>
+              <div class="arch-arrow">→</div>
+              <div class="arch-node accent">
+                <div class="arch-step">02</div>
+                <strong>Deterministic Guardrails</strong>
+                <span>NEWS2 (RCP), 18+ Drug/Lab Rules &amp; Emergency Red-Flag Gate</span>
+              </div>
+              <div class="arch-arrow">→</div>
+              <div class="arch-node">
+                <div class="arch-step">03</div>
+                <strong>Trend Drift + RAG</strong>
+                <span>Baseline Delta Engine, SHAP Contributors &amp; BM25 Guidelines</span>
+              </div>
+              <div class="arch-arrow">→</div>
+              <div class="arch-node">
+                <div class="arch-step">04</div>
+                <strong>Closed-Loop Care</strong>
+                <span>Patient Voice Guidance, Escalation Queue &amp; SOAP Brief</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid-2-wide">
+            <div class="card">
+              <div class="card-head">
+                <div>
+                  <h2 data-i18n="bench_h">Live Synthetic Clinical Benchmark</h2>
+                  <p class="muted">16 seeded test cases (deterioration, drug conflicts, emergency guardrails)</p>
+                </div>
+                <button class="btn btn-primary" id="runBenchmarkBtn" data-i18n="bench_btn">Run Validation Suite</button>
+              </div>
+              <div id="benchmarkMetrics" class="kpi-grid compact"></div>
+              <div id="benchmarkTable" class="bench-table"></div>
+            </div>
+
+            <div class="card">
+              <div class="card-head">
+                <div>
+                  <h2 data-i18n="audit_h">System Audit Trail (SQLite)</h2>
+                  <p class="muted">Real-time record of parsed docs, alerts, check-ins &amp; handoffs</p>
+                </div>
+              </div>
+              <div id="auditLogList" class="audit-list"></div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Enroll Patient Modal -->
+  <div id="enrollModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="enrollTitle">
+    <div class="modal-card">
+      <div class="card-head">
+        <h2 id="enrollTitle">Enroll Post-Discharge Patient</h2>
+        <button class="icon-close" id="closeEnrollBtn" aria-label="Close">✕</button>
+      </div>
+      <form id="enrollForm" class="form-grid">
+        <label class="span-2">Full Name<input type="text" id="enName" required placeholder="e.g., Kavita Nair" /></label>
+        <label>Age<input type="number" id="enAge" min="1" max="120" value="58" required /></label>
+        <label>Sex
+          <select id="enSex"><option>Female</option><option>Male</option><option>Other</option></select>
+        </label>
+        <label class="span-2">Discharge Diagnosis<input type="text" id="enCondition" required placeholder="e.g., Post-CABG Recovery / Acute Kidney Injury" /></label>
+        <label>Language
+          <select id="enLang"><option value="en">English</option><option value="hi">Hindi (हिंदी)</option><option value="kn">Kannada (ಕನ್ನಡ)</option><option value="ta">Tamil (தமிழ்)</option></select>
+        </label>
+        <label>Discharge Day<input type="number" id="enDay" min="1" max="60" value="1" /></label>
+        <label class="span-2">Allergies (comma-separated)<input type="text" id="enAllergies" placeholder="e.g., Penicillin, Aspirin" /></label>
+        <label class="span-2">Comorbidities (comma-separated)<input type="text" id="enComorb" placeholder="e.g., Hypertension, Type 2 Diabetes" /></label>
+        <div class="span-2 btn-row end">
+          <button type="button" class="btn btn-soft" id="cancelEnrollBtn">Cancel</button>
+          <button type="submit" class="btn btn-primary">Create Profile</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- FEATURE 4: ABHA-READY DIGITAL HEALTH QR CARD MODAL -->
+  <div id="qrModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="qrModalTitle">
+    <div class="modal-card" style="max-width:540px;">
+      <div class="card-head">
+        <h2 id="qrModalTitle" data-i18n="qr_modal_h">ABHA-Ready Digital Health Card</h2>
+        <button class="icon-close" id="closeQrBtn" aria-label="Close">✕</button>
+      </div>
+      <div id="qrCardContent"></div>
+    </div>
+  </div>
+
+  <!-- MEDICINE TIME AUTO-ALARM MODAL -->
+  <div id="alarmModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="alarmTitle">
+    <div class="modal-card alarm-card">
+      <div class="card-head">
+        <h2 id="alarmTitle">⏰ Medicine Time!</h2>
+        <button class="icon-close" id="closeAlarmBtn" aria-label="Close">✕</button>
+      </div>
+      <div id="alarmBody"></div>
+    </div>
+  </div>
+
+  <!-- FLOATING ONE-TAP SOS PANIC BUTTON (PATIENT PORTAL) -->
+  <button type="button" id="floatingSosBtn" class="floating-sos role-hidden" data-roles="patient" aria-label="Emergency SOS">
+    🆘 SOS
+  </button>
+
+  <!-- SOS EMERGENCY MODAL -->
+  <div id="sosModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="sosTitle">
+    <div class="modal-card sos-modal-card">
+      <div class="card-head">
+        <h2 id="sosTitle" style="color:var(--red);">🆘 Emergency SOS</h2>
+        <button class="icon-close" id="closeSosBtn" aria-label="Close">✕</button>
+      </div>
+      <div id="sosBody"></div>
+    </div>
+  </div>
+
+  <!-- FAMILY MEMBER MODAL -->
+  <div id="familyModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="familyTitle">
+    <div class="modal-card" style="max-width:440px;">
+      <div class="card-head">
+        <h2 id="familyTitle" data-i18n="family_modal_h">Add Family Member</h2>
+        <button class="icon-close" id="closeFamilyBtn" aria-label="Close">✕</button>
+      </div>
+      <form id="familyForm" class="form-grid">
+        <label class="span-2">Name<input type="text" id="fmName" required placeholder="e.g., Amma / Sunita" /></label>
+        <label>Relation
+          <select id="fmRelation"><option>Mother</option><option>Father</option><option>Spouse</option><option>Child</option><option>Other</option></select>
+        </label>
+        <label>Age<input type="number" id="fmAge" min="0" max="120" value="58" required /></label>
+        <label>Sex
+          <select id="fmSex"><option>Female</option><option>Male</option><option>Other</option></select>
+        </label>
+        <label>Condition / Note<input type="text" id="fmCondition" placeholder="e.g., BP & Diabetes" value="Family Health Monitoring" /></label>
+        <div class="span-2 btn-row end">
+          <button type="button" class="btn btn-soft btn-sm" id="cancelFamilyBtn">Cancel</button>
+          <button type="submit" class="btn btn-primary btn-sm" data-i18n="family_save_btn">Add Member</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- PRINTABLE PATIENT VISIT DOCTOR PACK MODAL -->
+  <div id="visitPackModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="vpTitle">
+    <div class="modal-card" style="max-width:680px;max-height:90vh;overflow-y:auto;">
+      <div class="card-head no-print">
+        <h2 id="vpTitle" data-i18n="visit_pack_btn">📄 Visit Doctor Pack</h2>
+        <div class="btn-row">
+          <button type="button" class="btn btn-primary btn-sm" onclick="window.print()">Print / Save PDF</button>
+          <button class="icon-close" id="closeVisitPackBtn" aria-label="Close">✕</button>
+        </div>
+      </div>
+      <div id="visitPackBody"></div>
+    </div>
+  </div>
+
+  <!-- ASHA ONE-TAP REFERRAL SLIP MODAL -->
+  <div id="referralSlipModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="refSlipTitle">
+    <div class="modal-card" style="max-width:520px;">
+      <div class="card-head no-print">
+        <h2 id="refSlipTitle" data-i18n="ref_slip_h">🏥 Village Referral Slip</h2>
+        <button class="icon-close" id="closeRefSlipBtn" aria-label="Close">✕</button>
+      </div>
+      <div id="referralSlipBody"></div>
+    </div>
+  </div>
+
+  <div id="toastContainer" class="toast-container"></div>
+  <script src="/static/i18n.js?v=16"></script>
+  <script src="/static/app.js?v=16"></script>
+</body>
+</html>
